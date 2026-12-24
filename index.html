@@ -110,9 +110,6 @@ fetch("mots.json").then(r=>r.json()).then(liste=>{
   mot = liste[(jours % liste.length)];
 }).catch(e=>{ msgErr("Impossible de charger mots.json : "+e.message); });
 
-// rendu immediat : grille et clavier affiches sans attendre le reseau
-construitClavier(); majLigne(); majStats();
-if(!nom) connexion(); else { majQui(); verifDejaJoue(); }
 
 function connexion(){
   const voile = document.getElementById("voileNom");
@@ -126,7 +123,7 @@ function connexion(){
       nom = j;
       localStorage.setItem("wf_nom", j);
       voile.classList.remove("on");
-      majQui(); majStats(); verifDejaJoue();
+      majQui(); majStats(); resetPartie(); verifDejaJoue();
     };
     liste.appendChild(d);
   });
@@ -260,6 +257,12 @@ function construitClavier(){
 }
 let courant = "";
 let ligneActive=null;
+function resetPartie(){
+  essais = []; fini = false; courant = ""; ligneActive = null;
+  grille.innerHTML = ""; grille.children.length = 0;
+  Object.values(keyEls).forEach(k => k.className = "key");
+  majLigne();
+}
 function tape(l){ if(fini||courant.length>=5) return; courant+=l; majLigne(); }
 function efface(){ if(fini) return; courant=courant.slice(0,-1); majLigne(); }
 function valider(){
@@ -318,6 +321,10 @@ document.addEventListener("keydown",e=>{
   else if(e.key==="Enter") valider();
   else if(e.key==="Backspace") efface();
 });
+
+// rendu immediat : grille et clavier affiches sans attendre le reseau
+construitClavier(); majLigne(); majStats();
+if(!nom) connexion(); else { majQui(); verifDejaJoue(); }
 </script>
 </body>
 </html>
