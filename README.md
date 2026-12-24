@@ -3,20 +3,22 @@
 Wordle familial en français : un mot de 5 lettres par jour, le même pour toute la famille.
 
 - Jouer : https://pguimbard.github.io/wordle-famille/
-- Le mot change chaque jour à minuit (UTC).
-- Chaque joueur choisit son prénom au démarrage (liste dans famille.json).
-- Statistiques et classement enregistrés dans le navigateur (appareil partagé recommandé).
-- Les essais sont validés contre le dictionnaire officiel ODS (chargé depuis wordle-fr, open source).
+- Classement global : chaque partie met à jour scores.json dans ce dépôt via l'API GitHub.
 
-## Configuration
+## Configuration (famille.json)
 
-- famille.json : liste des joueurs et adresse email pour les propositions de mots.
-- mots.json : les mots du jour (5 lettres, majuscules, sans accents).
+- "joueurs" : liste des prénoms.
+- "email" : adresse qui reçoit les propositions de mots.
+- "repo" : dépôt utilisé comme base de données.
+- "token" : fine-grained token GitHub, restreint à CE dépôt, permission Contents: Read and write uniquement. Il est public par conception : la portée minimale est la protection.
 
 ## Proposer un mot
 
-Bouton "Proposer un mot" : vérifie que le mot existe, puis l'envoie par email pour l'ajouter à mots.json.
+Bouton "Proposer un mot" : vérifie contre le dictionnaire ODS, puis ouvre un email prérempli. Ajoute ensuite le mot à mots.json.
 
-## Mettre à jour le site
+## Créer le token
 
-Modifie un fichier sur GitHub (bouton crayon) puis commit : le site se redéploie automatiquement.
+1. https://github.com/settings/personal-access-tokens/new
+2. Repository access : Only select repositories > wordle-famille
+3. Permissions : Contents > Read and write. Rien d'autre.
+4. Copier le token dans le champ "token" de famille.json.

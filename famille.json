@@ -1,4 +1,6 @@
 {
   "joueurs": ["Paul"],
-  "email": ""
+  "email": "",
+  "repo": "PGuimbard/wordle-famille",
+  "token": ""
 }
