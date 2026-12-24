@@ -7,40 +7,31 @@
 <style>
   :root{--ok:#6aaa64;--near:#c9b458;--miss:#787c7e;--line:#d3d6da}
   *{box-sizing:border-box}
-  body{font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;
-       margin:0;padding:16px;background:#fafafa;min-height:100vh}
+  body{font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;margin:0;padding:16px;background:#fafafa;min-height:100vh}
   h1{font-size:1.4rem;letter-spacing:.2em;margin:0 0 4px}
   .sub{color:#667;font-size:.85rem;margin-bottom:12px;cursor:pointer}
   header{width:100%;max-width:500px;display:flex;justify-content:space-between;align-items:center}
-  .btn{border:1px solid var(--line);background:#fff;border-radius:4px;padding:6px 12px;
-       font-weight:700;cursor:pointer;font-size:.85rem}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:4px;padding:6px 12px;font-weight:700;cursor:pointer;font-size:.85rem}
   #grille .row{display:flex;gap:5px;margin-bottom:5px}
-  .cell{width:52px;height:52px;border:2px solid var(--line);display:flex;align-items:center;
-        justify-content:center;font-size:1.6rem;font-weight:700;text-transform:uppercase;
-        transition:background .2s}
+  .cell{width:52px;height:52px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.6rem;font-weight:700;text-transform:uppercase}
   .ok{background:var(--ok);border-color:var(--ok);color:#fff}
   .near{background:var(--near);border-color:var(--near);color:#fff}
   .miss{background:var(--miss);border-color:var(--miss);color:#fff}
   #clavier{margin-top:14px;user-select:none}
   #clavier .krow{display:flex;gap:5px;justify-content:center;margin-bottom:6px}
-  .key{min-width:30px;height:44px;padding:0 8px;border:1px solid var(--line);border-radius:4px;
-       background:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;
-       cursor:pointer;font-size:.9rem}
+  .key{min-width:30px;height:44px;padding:0 8px;border:1px solid var(--line);border-radius:4px;background:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:.9rem}
   .key.ok{background:var(--ok);border-color:var(--ok);color:#fff}
   .key.near{background:var(--near);border-color:var(--near);color:#fff}
   .key.miss{background:var(--miss);border-color:var(--miss);color:#fff}
   #msg{min-height:1.4em;font-weight:600;margin-top:10px;text-align:center}
   .stats{font-size:.85rem;color:#667;margin-top:6px}
-  .voile{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;
-         align-items:center;justify-content:center;z-index:10}
+  .voile{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:10}
   .voile.on{display:flex}
   .panneau{background:#fff;border-radius:8px;padding:24px;max-width:90vw;width:400px;max-height:85vh;overflow:auto}
   .panneau h2{margin:0 0 12px}
-  .panneau input{width:100%;padding:8px;margin:8px 0;border:1px solid var(--line);border-radius:4px;
-                 font-size:1rem;text-transform:uppercase}
+  .panneau input{width:100%;padding:8px;margin:8px 0;border:1px solid var(--line);border-radius:4px;font-size:1rem;text-transform:uppercase}
   .noms{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
-  .nom{border:1px solid var(--line);border-radius:20px;padding:8px 16px;background:#fff;
-       font-weight:700;cursor:pointer}
+  .nom{border:1px solid var(--line);border-radius:20px;padding:8px 16px;background:#fff;font-weight:700;cursor:pointer}
   .nom.sel{background:var(--ok);border-color:var(--ok);color:#fff}
   table{border-collapse:collapse;width:100%;font-size:.9rem}
   th,td{padding:6px 8px;text-align:center;border-bottom:1px solid #eee}
@@ -72,7 +63,7 @@
 <div class="voile" id="voileClassement">
   <div class="panneau">
     <h2>Classement famille</h2>
-    <table><thead><tr><th>Joueur</th><th>JouÃ©s</th><th>GagmÃ©s</th><th>%</th><th>Moy.</th><th>SÃ©rie</th><th>Rec.</th></tr></thead>
+    <table><thead><tr><th>Joueur</th><th>Joues</th><th>Gagnes</th><th>%</th><th>Moy.</th><th>Serie</th><th>Rec.</th></tr></thead>
     <tbody id="tbodyClassement"></tbody></table>
     <p id="srcClassement" style="font-size:.8rem;color:#667"></p>
     <button class="btn" onclick="document.getElementById('voileClassement').classList.remove('on')">Fermer</button>
@@ -85,8 +76,8 @@
     <p style="font-size:.9rem;color:#667">Le mot doit exister et faire 5 lettres.</p>
     <input id="propMot" maxlength="5" placeholder="MOT DE 5 LETTRES">
     <div id="msgProp"></div>
-    <button class="btn" id="btnValiderProp">VÃ©rifier</button>
-    <a class="btn" id="lienMail" style="display:none;text-decoration:none">Envoyer Ã  Paul</a>
+    <button class="btn" id="btnValiderProp">Verifier</button>
+    <a class="btn" id="lienMail" style="display:none;text-decoration:none">Envoyer a Paul</a>
     <button class="btn" onclick="document.getElementById('voileProposer').classList.remove('on')">Fermer</button>
   </div>
 </div>
@@ -96,26 +87,32 @@ const MAX = 6;
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
 const jours = Math.floor(Date.now()/864e5);
 const idxJour = String(jours);
-
 let nom = localStorage.getItem("wf_nom") || null;
 let mot = "", essais = [], fini = false, dico = null;
 const grille = document.getElementById("grille");
 const clavier = document.getElementById("clavier");
 const msgEl = document.getElementById("msg");
+function msgErr(t){ msgEl.textContent = t; }
 
-// ---- config : famille.json ----
 let famille = {joueurs:["Paul"], email:"", repo:"PGuimbard/wordle-famille", token:""};
 fetch("famille.json").then(r=>r.json()).then(f=>{
   Object.assign(famille, f);
   if(!nom) connexion();
   majQui();
-});
+}).catch(e=>{ msgErr("Impossible de charger famille.json : "+e.message); });
 
-// ---- dictionnaire ODS (wordle-fr, open source) ----
 fetch("https://raw.githubusercontent.com/LouanBen/wordle-fr/main/mots.txt")
   .then(r=>r.text())
   .then(t=>{ dico = new Set(t.split(/\r?\n/).map(w=>w.trim()).filter(w=>w.length===5)); })
   .catch(()=>{});
+
+fetch("mots.json").then(r=>r.json()).then(liste=>{
+  mot = liste[(jours % liste.length)];
+}).catch(e=>{ msgErr("Impossible de charger mots.json : "+e.message); });
+
+// rendu immediat : grille et clavier affiches sans attendre le reseau
+construitClavier(); majLigne(); majStats();
+if(!nom) connexion(); else { majQui(); verifDejaJoue(); }
 
 function connexion(){
   const voile = document.getElementById("voileNom");
@@ -133,8 +130,7 @@ function connexion(){
     };
     liste.appendChild(d);
   });
-  document.getElementById("msgNom").textContent =
-    "Pas ton nom ? Ajoute-le dans famille.json sur GitHub.";
+  document.getElementById("msgNom").textContent = "Pas ton nom ? Ajoute-le dans famille.json sur GitHub.";
   voile.classList.add("on");
 }
 document.getElementById("qui").onclick = connexion;
@@ -143,7 +139,6 @@ function majQui(){
   document.getElementById("qui").textContent = nom ? "C'est " + nom + " qui joue (cliquer pour changer)" : "";
 }
 
-// ---- classement : scores.json partagÃ© dans le dÃ©pÃ´t GitHub ----
 const API = "https://api.github.com";
 async function litScores(){
   if(!famille.token) return null;
@@ -168,7 +163,7 @@ async function ecritScores(scores, sha){
 }
 async function syncScore(entree){
   if(!famille.token) return;
-  for(let i=0;i<3;i++){ // re tentative en cas de conflit de SHA
+  for(let i=0;i<3;i++){
     const etat = await litScores();
     if(!etat) return;
     etat.scores[nom] = entree;
@@ -186,8 +181,143 @@ document.getElementById("btnClassement").onclick = async ()=>{
   const src = document.getElementById("srcClassement");
   if(etat){
     src.textContent = "Classement global (scores.json sur GitHub).";
-    lignes = Object.entries(etat.scores).map(([j,,s])=>({
+    lignes = Object.entries(etat.scores).map(([j,s])=>({
       j, joues:s.joues||0, gagnes:s.gagnes||0, serie:s.serie||0, best:s.best||0, tot:s.tot||0}));
   } else {
-    src.textContent = famille.token
-      ?"$W'&WW"FRÆV7GW&RvDV"â,:W76Râ ¢¢$6Æ76VÖVçBÆö6Â¢¦÷WFRÆRFö¶VâFç2fÖÆÆRæ§6öâ÷W"ÆR6Æ76VÖVçBvÆö&Ââ#°¢ÆvæW2ÒfÖÆÆRæ¦÷VWW'7ÇÅµÒæÖ£Óç°¢6öç7B2Ò¥4ôâç'6RÆö6Å7F÷&vRævWDFVÒ've÷7Eò"¶¢ÇÂ'·Ò"°¢&WGW&â¶¢Â¦÷VW3§2æ¦÷VW7ÇÃÂvvæW3§2ævvæW7ÇÃÂ6W&S§2ç6W&WÇÃÂ&W7C§2æ&W7GÇÃÂF÷C§2çF÷GÇÃÓ°¢Ò°¢Ð¢F"æææW$DÔÂÒ"#°¢ÆvæW2ç6÷'BÆ"Óâ"ævvæW2ÖævvæW2ÇÂçF÷BôÖFæÖævvæW2ÃÒ"çF÷BôÖFæÖ"ævvæW2Ã¢æf÷$V6#Óç°¢6öç7BG"ÒFö7VÖVçBæ7&VFTVÆVÖVçB'G""°¢6öç7BÖ÷Ò"ævvæW2ò"çF÷B÷"ævvæW2çFôfVB¢"Ò#°¢6öç7B7BÒ"æ¦÷VW2òÖFç&÷VæB§"ævvæW2÷"æ¦÷VW2²"R"¢"Ò#°¢G"æææW$DÔÂÒ#ÇFCâ"·"æ¢²#Â÷FCãÇFCâ"·"æ¦÷VW2²#Â÷FCãÇFCâ"·"ævvæW2²#Â÷FCãÇFCâ"·7@¢²#Â÷FCãÇFCâ"¶Ö÷²#Â÷FCãÇFCâ"·"ç6W&R²#Â÷FCãÇFCâ"·"æ&W7B²#Â÷FCâ#°¢F"æVæD6ÆBG"°¢Ò°§Ó° ¢òòÒÒÒÒ&÷÷6W"VâÖ÷BÒÒÒÐ¦Fö7VÖVçBævWDVÆVÖVçD'B&'Få&÷÷6W""æöæ6Æ6²ÒÓç°¢Fö7VÖVçBævWDVÆVÖVçD'B'föÆU&÷÷6W""æ6Æ74Æ7BæFB&öâ"°¢Fö7VÖVçBævWDVÆVÖVçD'B&×6u&÷"çFWD6öçFVçBÒ"#°¢Fö7VÖVçBævWDVÆVÖVçD'B&ÆVäÖÂ"ç7GÆRæF7ÆÒ&æöæR#°¢Fö7VÖVçBævWDVÆVÖVçD'B'&÷Ö÷B"çfÇVRÒ"#°§Ó°¦Fö7VÖVçBævWDVÆVÖVçD'B&'FåfÆFW%&÷"æöæ6Æ6²ÒÓç°¢6öç7BrÒæ÷&ÒFö7VÖVçBævWDVÆVÖVçD'B'&÷Ö÷B"çfÇVRçG&Ò°¢6öç7B×6rÒFö7VÖVçBævWDVÆVÖVçD'B&×6u&÷"°¢6öç7BÆVâÒFö7VÖVçBævWDVÆVÖVçD'B&ÆVäÖÂ"°¢bræÆVæwFÓÓR²×6rçFWD6öçFVçBÒ$ÂfWBRÆWGG&W2â#²&WGW&ã²Ð¢bF6òbbF6òæ2r²×6rçFWD6öçFVçBÒr²"âvW7B2Fç2ÆRF7Föææ&Râ#²&WGW&ã²Ð¢×6rçFWD6öçFVçBÒr²"W7BfÆFRVçföRÖÆR÷W"Âv¦÷WFW"WÖ÷G2GR¦÷W"â#°¢ÆVâæ&VbÒ&ÖÇFó¢"²fÖÆÆRæVÖÇÇÂ""°¢#÷7V&¦V7CÕv÷&FÆRfÖÆÆRÒæ÷WfVRÖ÷Bf&öGÔ¦R&÷÷6RÆRÖ÷B¢"²s°¢ÆVâç7GÆRæF7ÆÒ&æÆæRÖ&Æö6²#°§Ó° ¢òòÒÒÒÒw&ÆÆRÒÒÒÐ¦6öç7B¶WVÇ2Ò·Ó°¦gVæ7Föâ6Æ76T²2Â6Â°¢6öç7B²Ò¶WVÇ5¶5Ó²b²&WGW&ã°¢b6ÃÓÓÒ&ö²"²²æ6Æ74æÖSÒ&¶Wö²#²&WGW&ã²Ð¢b²æ6Æ74Æ7Bæ6öçFç2&ö²"&WGW&ã°¢b6ÃÓÓÒ&æV""bb²æ6Æ74Æ7Bæ6öçFç2&æV""²²æ6Æ74æÖSÒ&¶WæV"#²&WGW&ã²Ð¢b6ÃÓÓÒ&Ö72"bb²æ6Æ74Æ7Bæ6öçFç2&ö²"bb²æ6Æ74Æ7Bæ6öçFç2&æV""²æ6Æ74æÖSÒ&¶WÖ72#°§Ð¦gVæ7Föâff6TW76r°¢6öç7B&÷rÒFö7VÖVçBæ7&VFTVÆVÖVçB&Fb"²&÷ræ6Æ74æÖSÒ'&÷r#°¢6öç7BÖ÷DâÒæ÷&ÒÖ÷B°¢6öç7B&W7FW2Ò²ââæÖ÷DåÓ°¢rç7ÆB""æf÷$V62ÆÓç²b3ÓÓÖÖ÷Då¶Ò&W7FW5¶ÓÖçVÆÃ²Ò°¢rç7ÆB""æf÷$V62ÆÓç°¢6öç7B6VÆÃÖFö7VÖVçBæ7&VFTVÆVÖVçB&Fb"²6VÆÂæ6Æ74æÖSÒ&6VÆÂ#°¢6VÆÂçFWD6öçFVçCÖ3°¢6öç7B6ÂÒ3ÓÓÖÖ÷Då¶Óò&ö²#¢&W7FW2ææ6ÇVFW22ò&æV"#¢&Ö72"°¢6VÆÂæ6Æ74Æ7BæFB6Â²&÷ræVæD6ÆB6VÆÂ°¢6Æ76T²2Æ6Â°¢Ò°¢w&ÆÆRæVæD6ÆB&÷r°§Ð¦gVæ7Föâ6öç7G'VD6ÆfW"°¢²$¤U%ETõ"Â%4Ddt¤´ÄÒ"Â%u5d$â%Òæf÷$V6ÆvæRÆÆÓç°¢6öç7B#ÖFö7VÖVçBæ7&VFTVÆVÖVçB&Fb"²"æ6Æ74æÖSÒ&·&÷r#°¢bÆÓÓÓ"°¢6öç7BVçCÖFö7VÖVçBæ7&VFTVÆVÖVçB&Fb"²VçBæ6Æ74æÖSÒ&¶W#²VçBçFWD6öçFVçCÒ$VçG,:R#°¢VçBç7GÆRæÖåvGFÒ#s#²VçBæöæ6Æ6³×fÆFW#²"æVæD6ÆBVçB°¢Ð¢²ââæÆvæUÒæf÷$V6ÃÓç°¢6öç7B³ÖFö7VÖVçBæ7&VFTVÆVÖVçB&Fb"²²æ6Æ74æÖSÒ&¶W#²²çFWD6öçFVçCÖÃ°¢²æöæ6Æ6³ÒÓçFRÂ²¶WVÇ5¶ÅÓÖ³²"æVæD6ÆB²°¢Ò°¢bÆÓÓÓ"°¢6öç7BFVÃÖFö7VÖVçBæ7&VFTVÆVÖVçB&Fb"²FVÂæ6Æ74æÖSÒ&¶W#²FVÂçFWD6öçFVçCÒ.(Ê²#°¢FVÂç7GÆRæÖåvGFÒ#c#²FVÂæöæ6Æ6³ÖVff6S²"æVæD6ÆBFVÂ°¢Ð¢6ÆfW"æVæD6ÆB"°¢Ò°§Ð ¦ÆWB6÷W&çBÒ"#°¦ÆWBÆvæT7FfSÖçVÆÃ°¦gVæ7FöâFRÂ²bfæÇÆ6÷W&çBæÆVæwFãÓR&WGW&ã²6÷W&çB³ÖÃ²Ö¤ÆvæR²Ð¦gVæ7FöâVff6R²bfæ&WGW&ã²6÷W&çCÖ6÷W&çBç6Æ6RÂÓ²Ö¤ÆvæR²Ð¦gVæ7FöâfÆFW"°¢bfæ&WGW&ã°¢b6÷W&çBæÆVæwFÓÓR²×6tVÂçFWD6öçFVçCÒ$ÂfWBRÆWGG&W2â#²&WGW&ã²Ð¢bF6òbbF6òæ2æ÷&Ò6÷W&çB²×6tVÂçFWD6öçFVçBÒæ÷&Ò6÷W&çB²"âvW7B2VâÖ÷BfÆFRâ#²&WGW&ã²Ð¢W762çW6æ÷&Ò6÷W&çB²ff6TW76æ÷&Ò6÷W&çB°¢6öç7BrÒæ÷&Ò6÷W&çBÓÓÖæ÷&ÒÖ÷B°¢6÷W&çCÒ"#²Ö¤ÆvæR°¢6öç7B7BÒ7DæöÒ°¢ÆWBVçG&VTvÆö&ÆRÒçVÆÃ°¢br°¢fæ×G'VS²×6tVÂçFWD6öçFVçCÒ$'&fò"¶æöÒ²"G&÷Wl:Vâ"¶W762æÆVæwF²"W76"²W762æÆVæwFãò'2#¢""²"â#°¢7Bæ¦÷VW3Ò7Bæ¦÷VW7ÇÃ³²7BævvæW3Ò7BævvæW7ÇÃ³°¢7Bç6W&SÒ7Bç6W&WÇÃ³²7Bæ&W7CÔÖFæÖ7Bæ&W7GÇÃÇ7Bç6W&R°¢7BçF÷CÒ7BçF÷GÇÃ¶W762æÆVæwF°¢VçG&VTvÆö&ÆRÒ¶¦÷W#¦G¦÷W"ÂvvæS§G'VRÂW763¦W762æÆVæwFÀ¢¦÷VW3§7Bæ¦÷VW2ÂvvæW3§7BævvæW2Â6W&S§7Bç6W&RÂ&W7C§7Bæ&W7BÂF÷C§7BçF÷GÓ°¢ÒVÇ6RbW762æÆVæwFãÔÔ°¢fæ×G'VS²×6tVÂçFWD6öçFVçCÒ%W&GRâââÆRÖ÷B:FB"¶Ö÷B²"â#°¢7Bæ¦÷VW3Ò7Bæ¦÷VW7ÇÃ³²7Bç6W&SÓ°¢VçG&VTvÆö&ÆRÒ¶¦÷W#¦G¦÷W"ÂvvæS¦fÇ6RÂW763¤ÔÀ¢¦÷VW3§7Bæ¦÷VW2ÂvvæW3§7BævvæW2Â6W&S§7Bç6W&RÂ&W7C§7Bæ&W7BÂF÷C§7BçF÷GÓ°¢ÒVÇ6R×6tVÂçFWD6öçFVçCÒ"#°¢bVçG&VTvÆö&ÆR°¢6We7B7B°¢Æö6Å7F÷&vRç6WDFVÒ'veö¥ò"¶æöÒÂ¥4ôâç7G&ævg¶¦÷W#¦G¦÷W"ÂvvæS¦rÂW763¦W762æÆVæwFÒ°¢7æ566÷&RVçG&VTvÆö&ÆR°¢Ð¢Ö¥7FG2°§Ð¦gVæ7FöâÖ¤ÆvæR°¢bÆvæT7FfR°¢ÆvæT7FfSÖFö7VÖVçBæ7&VFTVÆVÖVçB&Fb"²ÆvæT7FfRæ6Æ74æÖSÒ'&÷r#°¢f÷"ÆWBÓ¶ÃS¶²²¶6öç7B3ÖFö7VÖVçBæ7&VFTVÆVÖVçB&Fb"¶2æ6Æ74æÖSÒ&6VÆÂ#¶ÆvæT7FfRæVæD6ÆB2·Ð¢w&ÆÆRæVæD6ÆBÆvæT7FfR°¢Ð¢²ââæÆvæT7FfRæ6ÆG&VåÒæf÷$V62ÆÓç¶2çFWD6öçFVçCÖ6÷W&çE¶×ÇÂ"#·Ò°§Ð ¦gVæ7Föâ7DæöÒ²&WGW&â¥4ôâç'6RÆö6Å7F÷&vRævWDFVÒ've÷7Eò"¶æöÒÇÂ'·Ò"²Ð¦gVæ7Föâ6We7B2²Æö6Å7F÷&vRç6WDFVÒ've÷7Eò"¶æöÒÂ¥4ôâç7G&ævg2²Ð¦gVæ7FöâFV¦¦÷VR²6öç7B£Ô¥4ôâç'6RÆö6Å7F÷&vRævWDFVÒ'veö¥ò"¶æöÒÇÂ'·Ò"²&WGW&â¢æ¦÷W#ÓÓÖG¦÷W"ò¢¢çVÆÃ²Ð¦gVæ7FöâÖ¥7FG2°¢6öç7B2Ò7DæöÒ°¢Fö7VÖVçBævWDVÆVÖVçD'B'7FG2"çFWD6öçFVçBÒæöÒð¢$¦÷\:2¢"²2æ¦÷VW7ÇÃ²"Âvvì:2¢"²2ævvæW7ÇÃ²"Â<:&R¢"²2ç6W&WÇÃ²"Â&V6÷&B¢"²2æ&W7GÇÃ¢"#°§Ð¦gVæ7FöâfW&dFV¦¦÷VR°¢6öç7BBÒæöÒòFV¦¦÷VR¢çVÆÃ°¢bB²fæ×G'VS²×6tVÂçFWD6öçFVçBÒBævvæP¢ò%GR2L:¬:¦÷\:V¦÷W&BvV¢vvì:Vâ"¶BæW762²"W76"²BæW763ãò'2#¢""²"â&WfVç2FVÖâ ¢¢%GR2L:¬:¦÷\:V¦÷W&BvVâ&WfVç2FVÖâ#²Ð§Ð ¦Fö7VÖVçBæFDWfVçDÆ7FVæW"&¶WF÷vâ"ÆSÓç°¢bFö7VÖVçBçVW'6VÆV7F÷""çföÆRæöâ"&WGW&ã°¢bõå¶×¤Õ¥ÒBòçFW7BRæ¶WFRæ÷&ÒRæ¶W°¢VÇ6RbRæ¶WÓÓÒ$VçFW""fÆFW"°¢VÇ6RbRæ¶WÓÓÒ$&6·76R"Vff6R°§Ò° ¦fWF6&Ö÷G2æ§6öâ"çFVâ#Óç"æ§6öâçFVâÆ7FSÓç°¢Ö÷BÒÆ7FU²¦÷W'2RÆ7FRæÆVæwFÓ°¢6öç7G'VD6ÆfW"²Ö¤ÆvæR²Ö¥7FG2²fW&dFV¦¦÷VR°§Ò°£Â÷67&Cà£Âö&öGà£ÂöFÖÃà
+    src.textContent = famille.token ? "Erreur de lecture GitHub. Reessaye." : "Classement local : ajoute le token dans famille.json pour le classement global.";
+    lignes = (famille.joueurs||[]).map(j=>{
+      const s = JSON.parse(localStorage.getItem("wf_st_"+j)||"{}");
+      return {j, joues:s.joues||0, gagnes:s.gagnes||0, serie:s.serie||0, best:s.best||0, tot:s.tot||0};
+    });
+  }
+  tb.innerHTML = "";
+  lignes.sort((a,b)=> b.gagnes-a.gagnes || (a.tot/Math.max(a.gagnes,1))-(b.tot/Math.max(b.gagnes,1)))
+    .forEach(r=>{
+      const tr = document.createElement("tr");
+      const moy = r.gagnes ? (r.tot/r.gagnes).toFixed(1) : "-";
+      const pct = r.joues ? Math.round(100*r.gagnes/r.joues)+"%" : "-";
+      tr.innerHTML = "<td>"+r.j+"</td><td>"+r.joues+"</td><td>"+r.gagnes+"</td><td>"+pct+"</td><td>"+moy+"</td><td>"+r.serie+"</td><td>"+r.best+"</td>";
+      tb.appendChild(tr);
+    });
+};
+
+document.getElementById("btnProposer").onclick = ()=>{
+  document.getElementById("voileProposer").classList.add("on");
+  document.getElementById("msgProp").textContent = "";
+  document.getElementById("lienMail").style.display = "none";
+  document.getElementById("propMot").value = "";
+};
+document.getElementById("btnValiderProp").onclick = ()=>{
+  const w = norm(document.getElementById("propMot").value.trim());
+  const msg = document.getElementById("msgProp");
+  const lien = document.getElementById("lienMail");
+  if(w.length!==5){ msg.textContent = "Il faut 5 lettres."; return; }
+  if(dico && !dico.has(w)){ msg.textContent = w + " n'est pas dans le dictionnaire."; return; }
+  msg.textContent = w + " est valide ! Envoie-le pour l'ajouter aux mots du jour.";
+  lien.href = "mailto:" + (famille.email||"") + "?subject=Wordle famille - nouveau mot&body=Je propose le mot : " + w;
+  lien.style.display = "inline-block";
+};
+
+const keyEls = {};
+function classeK(c, cl){
+  const k = keyEls[c]; if(!k) return;
+  if(cl==="ok"){ k.className="key ok"; return; }
+  if(k.classList.contains("ok")) return;
+  if(cl==="near" && !k.classList.contains("near")){ k.className="key near"; return; }
+  if(cl==="miss" && !k.classList.contains("ok") && !k.classList.contains("near")) k.className="key miss";
+}
+function afficheEssai(g){
+  const row = document.createElement("div"); row.className="row";
+  const motN = norm(mot);
+  const restes = [...motN];
+  g.split("").forEach((c,i)=>{ if(c===motN[i]) restes[i]=null; });
+  g.split("").forEach((c,i)=>{
+    const cell=document.createElement("div"); cell.className="cell";
+    cell.textContent=c;
+    const cl = c===motN[i]?"ok":(restes.includes(c)?"near":"miss");
+    cell.classList.add(cl); row.appendChild(cell);
+    classeK(c,cl);
+  });
+  grille.appendChild(row);
+}
+function construitClavier(){
+  ["AZERTYUIOP","QSDFGHJKLM","WXCVBN"].forEach((ligne,li)=>{
+    const r=document.createElement("div"); r.className="krow";
+    if(li===2){
+      const ent=document.createElement("div"); ent.className="key"; ent.textContent="Entree";
+      ent.style.minWidth="70px"; ent.onclick=valider; r.appendChild(ent);
+    }
+    [...ligne].forEach(l=>{
+      const k=document.createElement("div"); k.className="key"; k.textContent=l;
+      k.onclick=()=>tape(l); keyEls[l]=k; r.appendChild(k);
+    });
+    if(li===2){
+      const del=document.createElement("div"); del.className="key"; del.textContent="Suppr";
+      del.style.minWidth="60px"; del.onclick=efface; r.appendChild(del);
+    }
+    clavier.appendChild(r);
+  });
+}
+let courant = "";
+let ligneActive=null;
+function tape(l){ if(fini||courant.length>=5) return; courant+=l; majLigne(); }
+function efface(){ if(fini) return; courant=courant.slice(0,-1); majLigne(); }
+function valider(){
+  if(fini) return;
+  if(!mot){ msgEl.textContent="Chargement du mot du jour..."; return; }
+  if(courant.length!==5){ msgEl.textContent="Il faut 5 lettres."; return; }
+  if(dico && !dico.has(norm(courant))){ msgEl.textContent = norm(courant) + " n'est pas un mot valide."; return; }
+  essais.push(norm(courant)); afficheEssai(norm(courant));
+  const g = norm(courant)===norm(mot);
+  courant=""; majLigne();
+  const st = stNom();
+  let entreeGlobale = null;
+  if(g){
+    fini=true; msgEl.textContent="Bravo "+nom+" ! Trouve en "+essais.length+" essai"+(essais.length>1?"s":"")+".";
+    st.joues=(st.joues||0)+1; st.gagnes=(st.gagnes||0)+1;
+    st.serie=(st.serie||0)+1; st.best=Math.max(st.best||0,st.serie);
+    st.tot=(st.tot||0)+essais.length;
+    entreeGlobale = {jour:idxJour, gagne:true, essais:essais.length, joues:st.joues, gagnes:st.gagnes, serie:st.serie, best:st.best, tot:st.tot};
+  } else if(essais.length>=MAX){
+    fini=true; msgEl.textContent="Perdu... Le mot etait "+mot+".";
+    st.joues=(st.joues||0)+1; st.serie=0;
+    entreeGlobale = {jour:idxJour, gagne:false, essais:MAX, joues:st.joues, gagnes:st.gagnes, serie:st.serie, best:st.best, tot:st.tot};
+  } else msgEl.textContent="";
+  if(entreeGlobale){
+    sauvSt(st);
+    localStorage.setItem("wf_j_"+nom, JSON.stringify({jour:idxJour, gagne:g, essais:essais.length}));
+    syncScore(entreeGlobale);
+  }
+  majStats();
+}
+function majLigne(){
+  if(!ligneActive){
+    ligneActive=document.createElement("div"); ligneActive.className="row";
+    for(let i=0;i<5;i++){const c=document.createElement("div");c.className="cell";ligneActive.appendChild(c);}
+    grille.appendChild(ligneActive);
+  }
+  [...ligneActive.children].forEach((c,i)=>{c.textContent=courant[i]||"";});
+}
+function stNom(){ return JSON.parse(localStorage.getItem("wf_st_"+nom)||"{}"); }
+function sauvSt(s){ localStorage.setItem("wf_st_"+nom, JSON.stringify(s)); }
+function dejaJoue(){ const j=JSON.parse(localStorage.getItem("wf_j_"+nom)||"{}"); return j.jour===idxJour ? j : null; }
+function majStats(){
+  const s = stNom();
+  document.getElementById("stats").textContent = nom ?
+    ("Joues : "+(s.joues||0)+" | Gagnes : "+(s.gagnes||0)+" | Serie : "+(s.serie||0)+" | Record : "+(s.best||0)) : "";
+}
+function verifDejaJoue(){
+  const d = nom ? dejaJoue() : null;
+  if(d){ fini=true; msgEl.textContent = d.gagne
+      ? "Tu as deja joue aujourd'hui : gagne en "+d.essais+" essai"+(d.essais>1?"s":"")+". Reviens demain !"
+      : "Tu as deja joue aujourd'hui. Reviens demain !"; }
+}
+document.addEventListener("keydown",e=>{
+  if(document.querySelector(".voile.on")) return;
+  if(/^[a-zA-Z]$/.test(e.key)) tape(norm(e.key));
+  else if(e.key==="Enter") valider();
+  else if(e.key==="Backspace") efface();
+});
+</script>
+</body>
+</html>
