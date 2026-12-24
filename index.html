@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wordle Famille</title>
+<style>
+  :root{--ok:#6aaa64;--near:#c9b458;--miss:#787c7e;--line:#d3d6da}
+  *{box-sizing:border-box}
+  body{font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;
+       margin:0;padding:16px;background:#fafafa;min-height:100vh}
+  h1{font-size:1.4rem;letter-spacing:.2em;margin:0 0 4px}
+  .sub{color:#667;font-size:.85rem;margin-bottom:16px}
+  #grille .row{display:flex;gap:5px;margin-bottom:5px}
+  .cell{width:52px;height:52px;border:2px solid var(--line);display:flex;align-items:center;
+        justify-content:center;font-size:1.6rem;font-weight:700;text-transform:uppercase;
+        transition:background .2s}
+  .ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .near{background:var(--near);border-color:var(--near);color:#fff}
+  .miss{background:var(--miss);border-color:var(--miss);color:#fff}
+  #clavier{margin-top:18px;user-select:none}
+  #clavier .krow{display:flex;gap:5px;justify-content:center;margin-bottom:6px}
+  .key{min-width:30px;height:44px;padding:0 8px;border:1px solid var(--line);border-radius:4px;
+       background:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;
+       cursor:pointer;font-size:.9rem}
+  .key.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .key.near{background:var(--near);border-color:var(--near);color:#fff}
+  .key.miss{background:var(--miss);border-color:var(--miss);color:#fff}
+  #msg{min-height:1.4em;font-weight:600;margin-top:10px}
+  .stats{font-size:.85rem;color:#667;margin-top:6px}
+</style>
+</head>
+<body>
+<h1>WORDLE</h1>
+<div class="sub">Famille Guimbard</div>
+<div id="grille"></div>
+<div id="msg"></div>
+<div class="stats" id="stats"></div>
+<div id="clavier"></div>
+<script>
+const MAX = 6;
+const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
+
+const jours = Math.floor(Date.now()/864e5);
+const idxJour = jours.toString();
+
+const grille = document.getElementById("grille");
+const clavier = document.getElementById("clavier");
+const msgEl = document.getElementById("msg");
+let mot = "", essais = [], fini = false;
+
+function stats(){
+  const s = JSON.parse(localStorage.getItem("wf_stats")||"{}");
+  const j = JSON.parse(localStorage.getItem("wf_jour")||"{}");
+  if(j.jour === idxJour) return {dejoue:true, s};
+  return {dejoue:false, s};
+}
+
+const keyEls = {};
+function classeK(c, cl){
+  const k = keyEls[c]; if(!k) return;
+  if(cl==="ok"){ k.className="key ok"; return; }
+  if(k.classList.contains("ok")) return;
+  if(cl==="near" && !k.classList.contains("near")){ k.className="key near"; return; }
+  if(cl==="miss" && !k.classList.contains("ok") && !k.classList.contains("near")) k.className="key miss";
+}
+
+function afficheEssai(g){
+  const row = document.createElement("div"); row.className="row";
+  const motN = norm(mot);
+  const restes = [...motN];
+  g.split("").forEach((c,i)=>{ if(c===motN[i]) restes[i]=null; });
+  g.split("").forEach((c,i)=>{
+    const cell=document.createElement("div"); cell.className="cell";
+    cell.textContent=c;
+    const cl = c===motN[i]?"ok":(restes.includes(c)?"near":"miss");
+    cell.classList.add(cl); row.appendChild(cell);
+    classeK(c,cl);
+  });
+  grille.appendChild(row);
+}
+
+function construitClavier(){
+  ["AZERTYUIOP","QSDFGHJKLM","WXCVBN"].forEach((ligne,li)=>{
+    const r=document.createElement("div"); r.className="krow";
+    if(li===2){
+      const ent=document.createElement("div"); ent.className="key"; ent.textContent="Entrée";
+      ent.style.minWidth="70px"; ent.onclick=valider; r.appendChild(ent);
+    }
+    [...ligne].forEach(l=>{
+      const k=document.createElement("div"); k.className="key"; k.textContent=l;
+      k.onclick=()=>tape(l); keyEls[l]=k; r.appendChild(k);
+    });
+    if(li===2){
+      const del=document.createElement("div"); del.className="key"; del.textContent="⌫";
+      del.style.minWidth="60px"; del.onclick=efface; r.appendChild(del);
+    }
+    clavier.appendChild(r);
+  });
+}
+
+let courant = "";
+let ligneActive=null;
+function tape(l){ if(fini||courant.length>=5) return; courant+=l; majLigne(); }
+function efface(){ if(fini) return; courant=courant.slice(0,-1); majLigne(); }
+function valider(){
+  if(fini) return;
+  if(courant.length!==5){ msgEl.textContent="Il faut 5 lettres."; return; }
+  essais.push(courant); afficheEssai(courant);
+  const g = norm(courant)===norm(mot);
+  courant=""; majLigne();
+  const st = stats().s;
+  if(g){
+    fini=true; msgEl.textContent="Bravo ! Trouvé en "+essais.length+" essai"+(essais.length>1?"s":"")+".";
+    st.joues=(st.joues||0)+1; st.gagnes=(st.gagnes||0)+1;
+    st.serie=(st.serie||0)+1; st.best=Math.max(st.best||0,st.serie);
+  } else if(essais.length>=MAX){
+    fini=true; msgEl.textContent="Perdu... Le mot était "+mot+".";
+    st.joues=(st.joues||0)+1; st.serie=0;
+  } else msgEl.textContent="";
+  localStorage.setItem("wf_stats",JSON.stringify(st));
+  localStorage.setItem("wf_jour",JSON.stringify({jour:idxJour,gagne:g,essais:essais.length}));
+  majStats();
+}
+
+function majLigne(){
+  if(!ligneActive){
+    ligneActive=document.createElement("div"); ligneActive.className="row";
+    for(let i=0;i<5;i++){const c=document.createElement("div");c.className="cell";ligneActive.appendChild(c);}
+    grille.appendChild(ligneActive);
+  }
+  [...ligneActive.children].forEach((c,i)=>{c.textContent=courant[i]||"";});
+}
+
+function majStats(){
+  const st = stats().s;
+  document.getElementById("stats").textContent =
+    "Joués : "+(st.joues||0)+" | Gagnés : "+(st.gagnes||0)+" | Série : "+(st.serie||0)+" | Record : "+(st.best||0);
+}
+
+document.addEventListener("keydown",e=>{
+  if(/^[a-zA-Z]$/.test(e.key)) tape(norm(e.key));
+  else if(e.key==="Enter") valider();
+  else if(e.key==="Backspace") efface();
+});
+
+fetch("mots.json").then(r=>r.json()).then(liste=>{
+  mot = liste[(jours % liste.length)];
+  construitClavier(); majLigne();
+  if(stats().dejoue){ fini=true; msgEl.textContent="Tu as déjà joué aujourd'hui. Reviens demain !"; }
+  majStats();
+});
+</script>
+</body>
+</html>
