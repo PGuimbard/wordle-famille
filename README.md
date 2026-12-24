@@ -4,18 +4,18 @@ Wordle familial en français : un mot de 5 lettres par jour, le même pour toute
 
 - Jouer : https://pguimbard.github.io/wordle-famille/
 - Le mot change chaque jour à minuit (UTC).
-- Statistiques (série, record) : stockées dans le navigateur de chaque joueur.
+- Chaque joueur choisit son prénom au démarrage (liste dans famille.json).
+- Statistiques et classement enregistrés dans le navigateur (appareil partagé recommandé).
+- Les essais sont validés contre le dictionnaire officiel ODS (chargé depuis wordle-fr, open source).
 
-## Règles
+## Configuration
 
-- 6 essais pour trouver le mot de 5 lettres du jour.
-- Vert : bonne place. Jaune : mal placée. Gris : absente.
-- Clavier AZERTY, accents acceptés et normalisés.
+- famille.json : liste des joueurs et adresse email pour les propositions de mots.
+- mots.json : les mots du jour (5 lettres, majuscules, sans accents).
 
-## Proposer des mots
+## Proposer un mot
 
-Ouvre mots.json et ajoute des mots de 5 lettres en majuscules, sans accents.
-Le mot du jour est mots[jour % longueur de la liste] : toute la famille a le même mot le même jour.
+Bouton "Proposer un mot" : vérifie que le mot existe, puis l'envoie par email pour l'ajouter à mots.json.
 
 ## Mettre à jour le site
 

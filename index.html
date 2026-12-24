@@ -10,7 +10,10 @@
   body{font-family:system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;
        margin:0;padding:16px;background:#fafafa;min-height:100vh}
   h1{font-size:1.4rem;letter-spacing:.2em;margin:0 0 4px}
-  .sub{color:#667;font-size:.85rem;margin-bottom:16px}
+  .sub{color:#667;font-size:.85rem;margin-bottom:12px}
+  header{width:100%;max-width:500px;display:flex;justify-content:space-between;align-items:center}
+  .btn{border:1px solid var(--line);background:#fff;border-radius:4px;padding:6px 12px;
+       font-weight:700;cursor:pointer;font-size:.85rem}
   #grille .row{display:flex;gap:5px;margin-bottom:5px}
   .cell{width:52px;height:52px;border:2px solid var(--line);display:flex;align-items:center;
         justify-content:center;font-size:1.6rem;font-weight:700;text-transform:uppercase;
@@ -18,7 +21,7 @@
   .ok{background:var(--ok);border-color:var(--ok);color:#fff}
   .near{background:var(--near);border-color:var(--near);color:#fff}
   .miss{background:var(--miss);border-color:var(--miss);color:#fff}
-  #clavier{margin-top:18px;user-select:none}
+  #clavier{margin-top:14px;user-select:none}
   #clavier .krow{display:flex;gap:5px;justify-content:center;margin-bottom:6px}
   .key{min-width:30px;height:44px;padding:0 8px;border:1px solid var(--line);border-radius:4px;
        background:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;
@@ -26,36 +29,174 @@
   .key.ok{background:var(--ok);border-color:var(--ok);color:#fff}
   .key.near{background:var(--near);border-color:var(--near);color:#fff}
   .key.miss{background:var(--miss);border-color:var(--miss);color:#fff}
-  #msg{min-height:1.4em;font-weight:600;margin-top:10px}
+  #msg{min-height:1.4em;font-weight:600;margin-top:10px;text-align:center}
   .stats{font-size:.85rem;color:#667;margin-top:6px}
+  .voile{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;
+         align-items:center;justify-content:center;z-index:10}
+  .voile.on{display:flex}
+  .panneau{background:#fff;border-radius:8px;padding:24px;max-width:90vw;width:400px;max-height:85vh;overflow:auto}
+  .panneau h2{margin:0 0 12px}
+  .panneau input{width:100%;padding:8px;margin:8px 0;border:1px solid var(--line);border-radius:4px;
+                 font-size:1rem;text-transform:uppercase}
+  .noms{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+  .nom{border:1px solid var(--line);border-radius:20px;padding:8px 16px;background:#fff;
+       font-weight:700;cursor:pointer}
+  .nom.sel{background:var(--ok);border-color:var(--ok);color:#fff}
+  table{border-collapse:collapse;width:100%;font-size:.9rem}
+  th,td{padding:6px 8px;text-align:center;border-bottom:1px solid #eee}
+  th:first-child,td:first-child{text-align:left}
+  .cache{display:none}
 </style>
 </head>
 <body>
-<h1>WORDLE</h1>
-<div class="sub">Famille Guimbard</div>
+<header>
+  <h1>WORDLE</h1>
+  <div>
+    <button class="btn" id="btnProposer">Proposer un mot</button>
+    <button class="btn" id="btnClassement">Classement</button>
+  </div>
+</header>
+<div class="sub" id="qui"></div>
 <div id="grille"></div>
 <div id="msg"></div>
 <div class="stats" id="stats"></div>
 <div id="clavier"></div>
+
+<!-- Ã©cran de connexion -->
+<div class="voile" id="voileNom">
+  <div class="panneau">
+    <h2>Qui joue ?</h2>
+    <div class="noms" id="listeNoms"></div>
+    <div id="msgNom" style="font-size:.85rem;color:#667"></div>
+  </div>
+</div>
+
+<!-- classement -->
+<div class="voile" id="voileClassement">
+  <div class="panneau">
+    <h2>Classement famille</h2>
+    <table><thead><tr><th>Joueur</th><th>JovÃ©s</th><th>GagmÃ©s</th><th>%</th><th>Moy.</th><th>SÃ©rie</th><th>Rec.</th></tr></thead>
+    <tbody id="tbodyClassement"></tbody></table>
+    <p style="font-size:.8rem;color:#667">Classement par victoires, puis moyenne d'essais. EnregistrÃ© sur cet appareil.</p>
+    <button class="btn" onclick="document.getElementById('voileClassement').classList.remove('on')">Fermer</button>
+  </div>
+</div>
+
+<!-- proposer un mot -->
+<div class="voile" id="voileProposer">
+  <div class="panneau">
+    <h2>Proposer un mot</h2>
+    <p style="font-size:.9rem;color:#667">Le mot doit exister et faire 5 lettres. Il sera ajoutÃ© Ã  la liste des mots du jour.</p>
+    <input id="propMot" maxlength="5" placeholder="MOT DE 5 LETTRES">
+    <div id="msgProp"></div>
+    <button class="btn" id="btnValiderProp">VÃ©rifier</button>
+    <a class="btn" id="lienMail" style="display:none;text-decoration:none">Envoyer Ã  Paul</a>
+    <button class="btn" onclick="document.getElementById('voileProposer').classList.remove('on')">Fermer</button>
+  </div>
+</div>
+
 <script>
 const MAX = 6;
+const NL = String.fromCharCode(10);
 const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
-
 const jours = Math.floor(Date.now()/864e5);
-const idxJour = jours.toString();
+const idxJour = String(jours);
 
+let nom = localStorage.getItem("wf_nom") || null;
+let mot = "", essais = [], fini = false, dico = null;
 const grille = document.getElementById("grille");
 const clavier = document.getElementById("clavier");
 const msgEl = document.getElementById("msg");
-let mot = "", essais = [], fini = false;
 
-function stats(){
-  const s = JSON.parse(localStorage.getItem("wf_stats")||"{}");
-  const j = JSON.parse(localStorage.getItem("wf_jour")||"{}");
-  if(j.jour === idxJour) return {dejoue:true, s};
-  return {dejoue:false, s};
+// ---- famille (famille.json) ----
+let famille = {joueurs:["Paul"], email:""};
+fetch("famille.json").then(r=>r.json()).then(f=>{
+  famille = f;
+  if(!nom) connexion();
+  majQui();
+});
+
+// ---- dictionnaire : liste officielle ODS (wordle-fr, open source) ----
+fetch("https://raw.githubusercontent.com/LouanBen/wordle-fr/main/mots.txt")
+  .then(r=>r.text())
+  .then(t=>{ dico = new Set(t.split(/\r?\n/).map(w=>w.trim()).filter(w=>w.length===5)); })
+  .catch(()=>{});
+
+function connexion(){
+  const voile = document.getElementById("voileNom");
+  const liste = document.getElementById("listeNoms");
+  liste.innerHTML = "";
+  (famille.joueurs||["Paul"]).forEach(j=>{
+    const d = document.createElement("div");
+    d.className = "nom" + (j===nom?" sel":"");
+    d.textContent = j;
+    d.onclick = ()=>{
+      nom = j;
+      localStorage.setItem("wf_nom", j);
+      voile.classList.remove("on");
+      majQui(); majStats();
+    };
+    liste.appendChild(d);
+  });
+  document.getElementById("msgNom").textContent =
+    "Pas ton nom ? Ajoute-le dans famille.json sur GitHub.";
+  voile.classList.add("on");
+}
+document.getElementById("qui").onclick = connexion;
+
+function majQui(){
+  document.getElementById("qui").textContent = nom ? "C'est " + nom + " qui joue (cliquer pour changer)" : "";
 }
 
+// ---- stats locales, par joueur ----
+function stNom(){ return JSON.parse(localStorage.getItem("wf_st_"+nom)||"{}"); }
+function sauvSt(s){ localStorage.setItem("wf_st_"+nom, JSON.stringify(s)); }
+function dejaJoue(){ const j=JSON.parse(localStorage.getItem("wf_j_"+nom)||"{}"); return j.jour===idxJour ? j : null; }
+function majStats(){
+  const s = stNom();
+  document.getElementById("stats").textContent = nom ?
+    ("JouÃ©s : "+(s.joues||0)+" | GagnÃ©s : "+(s.gagnes||0)+" | SÃ©rie : "+(s.serie||0)+" | Record : "+(s.best||0)) : "";
+}
+
+// ---- classement ----
+document.getElementById("btnClassement").onclick = ()=>{
+  const tb = document.getElementById("tbodyClassement");
+  tb.innerHTML = "";
+  (famille.joueurs||[]).map(j=>{
+    const s = JSON.parse(localStorage.getItem("wf_st_"+j)||"{}");
+    return {j, joues:s.joues||0, gagnes:s.gagnes||0, serie:s.serie||0,
+            best:s.best||0, tot:s.tot||0};
+  }).sort((a,b)=> b.gagnes-a.gagnes || (a.tot/Math.max(a.gagnes,1))-(b.tot/Math.max(b.gagnes,1)))
+    .forEach(r=>{
+      const tr = document.createElement("tr");
+      const moy = r.gagnes ? (r.tot/r.gagnes).toFixed(1) : "-";
+      const pct = r.joues ? Math.round(100*r.gagnes/r.joues)+"%" : "-";
+      tr.innerHTML = "<td>"+r.j+"</td><td>"+r.joues+"</td><td>"+r.gagnes+"</td><td>"+pct+"</td><td>"+moy+"</td><td>"+r.serie+"</td><td>"+r.best+"</td>";
+      tb.appendChild(tr);
+    });
+  document.getElementById("voileClassement").classList.add("on");
+};
+
+// ---- proposer un mot ----
+document.getElementById("btnProposer").onclick = ()=>{
+  document.getElementById("voileProposer").classList.add("on");
+  document.getElementById("msgProp").textContent = "";
+  document.getElementById("lienMail").style.display = "none";
+  document.getElementById("propMot").value = "";
+};
+document.getElementById("btnValiderProp").onclick = ()=>{
+  const w = norm(document.getElementById("propMot").value.trim());
+  const msg = document.getElementById("msgProp");
+  const lien = document.getElementById("lienMail");
+  if(w.length!==5){ msg.textContent = "Il faut 5 lettres."; return; }
+  if(dico && !dico.has(w)){ msg.textContent = w + " n'est pas dans le dictionnaire."; return; }
+  msg.textContent = w + " est valide ! Envoie-le pour l'ajouter aux mots du jour.";
+  lien.href = "mailto:" + (famille.email||"") +
+    "?subject=Wordle famille - nouveau mot&body=Je propose le mot : " + w;
+  lien.style.display = "inline-block";
+};
+
+// ---- grille ----
 const keyEls = {};
 function classeK(c, cl){
   const k = keyEls[c]; if(!k) return;
@@ -64,7 +205,6 @@ function classeK(c, cl){
   if(cl==="near" && !k.classList.contains("near")){ k.className="key near"; return; }
   if(cl==="miss" && !k.classList.contains("ok") && !k.classList.contains("near")) k.className="key miss";
 }
-
 function afficheEssai(g){
   const row = document.createElement("div"); row.className="row";
   const motN = norm(mot);
@@ -79,12 +219,11 @@ function afficheEssai(g){
   });
   grille.appendChild(row);
 }
-
 function construitClavier(){
   ["AZERTYUIOP","QSDFGHJKLM","WXCVBN"].forEach((ligne,li)=>{
     const r=document.createElement("div"); r.className="krow";
     if(li===2){
-      const ent=document.createElement("div"); ent.className="key"; ent.textContent="Entrée";
+      const ent=document.createElement("div"); ent.className="key"; ent.textContent="EntrÃ©e";
       ent.style.minWidth="70px"; ent.onclick=valider; r.appendChild(ent);
     }
     [...ligne].forEach(l=>{
@@ -92,7 +231,7 @@ function construitClavier(){
       k.onclick=()=>tape(l); keyEls[l]=k; r.appendChild(k);
     });
     if(li===2){
-      const del=document.createElement("div"); del.className="key"; del.textContent="⌫";
+      const del=document.createElement("div"); del.className="key"; del.textContent="â«";
       del.style.minWidth="60px"; del.onclick=efface; r.appendChild(del);
     }
     clavier.appendChild(r);
@@ -106,23 +245,24 @@ function efface(){ if(fini) return; courant=courant.slice(0,-1); majLigne(); }
 function valider(){
   if(fini) return;
   if(courant.length!==5){ msgEl.textContent="Il faut 5 lettres."; return; }
-  essais.push(courant); afficheEssai(courant);
+  if(dico && !dico.has(norm(courant))){ msgEl.textContent = norm(courant) + " n'est pas un mot valide."; return; }
+  essais.push(norm(courant)); afficheEssai(norm(courant));
   const g = norm(courant)===norm(mot);
   courant=""; majLigne();
-  const st = stats().s;
+  const st = stNom();
   if(g){
-    fini=true; msgEl.textContent="Bravo ! Trouvé en "+essais.length+" essai"+(essais.length>1?"s":"")+".";
+    fini=true; msgEl.textContent="Bravo "+nom+" ! TrouvÃ© en "+essais.length+" essai"+(essais.length>1?"s":"")+".";
     st.joues=(st.joues||0)+1; st.gagnes=(st.gagnes||0)+1;
     st.serie=(st.serie||0)+1; st.best=Math.max(st.best||0,st.serie);
+    st.tot=(st.tot||0)+essais.length;
   } else if(essais.length>=MAX){
-    fini=true; msgEl.textContent="Perdu... Le mot était "+mot+".";
+    fini=true; msgEl.textContent="Perdu... Le mot Ã©tait "+mot+".";
     st.joues=(st.joues||0)+1; st.serie=0;
   } else msgEl.textContent="";
-  localStorage.setItem("wf_stats",JSON.stringify(st));
-  localStorage.setItem("wf_jour",JSON.stringify({jour:idxJour,gagne:g,essais:essais.length}));
+  sauvSt(st);
+  localStorage.setItem("wf_j_"+nom, JSON.stringify({jour:idxJour, gagne:g, essais:essais.length}));
   majStats();
 }
-
 function majLigne(){
   if(!ligneActive){
     ligneActive=document.createElement("div"); ligneActive.className="row";
@@ -132,13 +272,8 @@ function majLigne(){
   [...ligneActive.children].forEach((c,i)=>{c.textContent=courant[i]||"";});
 }
 
-function majStats(){
-  const st = stats().s;
-  document.getElementById("stats").textContent =
-    "Joués : "+(st.joues||0)+" | Gagnés : "+(st.gagnes||0)+" | Série : "+(st.serie||0)+" | Record : "+(st.best||0);
-}
-
 document.addEventListener("keydown",e=>{
+  if(document.querySelector(".voile.on")) return;
   if(/^[a-zA-Z]$/.test(e.key)) tape(norm(e.key));
   else if(e.key==="Enter") valider();
   else if(e.key==="Backspace") efface();
@@ -146,9 +281,11 @@ document.addEventListener("keydown",e=>{
 
 fetch("mots.json").then(r=>r.json()).then(liste=>{
   mot = liste[(jours % liste.length)];
-  construitClavier(); majLigne();
-  if(stats().dejoue){ fini=true; msgEl.textContent="Tu as déjà joué aujourd'hui. Reviens demain !"; }
-  majStats();
+  construitClavier(); majLigne(); majStats();
+  const d = nom ? dejaJoue() : null;
+  if(d){ fini=true; msgEl.textContent = d.gagne
+      ? "Tu as dÃ©jÃ  jouÃ© aujourd'hui : gagnÃ© en "+d.essais+" essai"+(d.essais>1?"s":"")+". Reviens demain !"
+      : "Tu as dÃ©jÃ  jouÃ© aujourd'hui. Reviens demain !"; }
 });
 </script>
 </body>
